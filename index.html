@@ -1,0 +1,667 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Little Something</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #f5eee5;
+            font-family: Georgia, serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* FIRST PAGE */
+
+        #entrance {
+            text-align: center;
+        }
+
+        #main-icon {
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        #main-icon img {
+            width: 150px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        #main-icon:hover {
+            transform: scale(1.1);
+        }
+
+        /* FALLING FLOWERS AND STARS */
+
+        #falling-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .falling-item {
+            position: absolute;
+            top: -120px;
+            object-fit: contain;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(115vh) rotate(540deg);
+                opacity: 1;
+            }
+        }
+
+        /* ENVELOPES PAGE */
+
+        #envelope-page {
+            display: none;
+            text-align: center;
+            width: 100%;
+            min-height: 100vh;
+            padding: 50px 30px;
+            background-image: url("envelopes-bg.png");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .envelopes {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+        }
+
+        .envelope {
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .envelope img {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .envelope p {
+            font-size: 14px;
+            margin-top: 8px;
+            color: #65452f;
+        }
+
+        .envelope:hover {
+            transform: translateY(-8px);
+        }
+
+        /* LETTER PAGE */
+
+        #letter-page {
+            display: none;
+            text-align: center;
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+        }
+
+        #letter {
+            background: #fffaf1;
+            padding: 40px 30px;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px #00000015;
+            color: #65452f;
+            line-height: 1.8;
+            min-height: 250px;
+        }
+
+        #letter h2 {
+            margin-bottom: 20px;
+        }
+
+        #letter-content {
+            white-space: pre-wrap;
+        }
+
+        button {
+            margin-top: 25px;
+            padding: 10px 22px;
+            border: none;
+            background: #8b6245;
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #65452f;
+        }
+
+        /* BACK BUTTON */
+
+        #back-button {
+            position: fixed;
+            top: 25px;
+            left: 25px;
+            margin: 0;
+            padding: 8px 15px;
+            background: #8b6245;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 25px;
+            cursor: pointer;
+            z-index: 100;
+            transition: transform 0.3s;
+        }
+
+        #back-button:hover {
+            transform: translateX(-5px);
+        }
+
+        /* GOODBYE PAGE */
+
+        #goodbye-page {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #f5eee5;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            overflow: hidden;
+            z-index: 50;
+        }
+
+        #goodbye-page h1 {
+            color: #8b6245;
+            font-size: 35px;
+            text-align: center;
+        }
+
+        #kiss-button {
+            margin: 0;
+            background: #b77b63;
+            font-family: Georgia, serif;
+            font-size: 18px;
+            padding: 13px 35px;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        #kiss-button:disabled {
+            opacity: 0.7;
+            cursor: default;
+        }
+
+        /* APPLE-STYLE EMOJI IMAGES */
+
+        .emoji {
+            width: 38px;
+            height: 38px;
+            object-fit: contain;
+            vertical-align: middle;
+        }
+
+        .button-emoji {
+            width: 25px;
+            height: 25px;
+            object-fit: contain;
+            vertical-align: middle;
+        }
+
+        /* FLYING KISS */
+
+        .flying-kiss {
+            position: fixed;
+            width: 38px;
+            height: 38px;
+            pointer-events: none;
+            z-index: 200;
+            animation: kissFade 1.5s ease-out forwards;
+        }
+
+        .flying-kiss img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        @keyframes kissFade {
+            0% {
+                transform: translateY(0) scale(0.5);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-130px) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div id="falling-container"></div>
+
+    <button id="back-button" onclick="goBack()" style="display: none;">
+        ←
+    </button>
+
+    <!-- FIRST PAGE -->
+
+    <div id="entrance">
+        <div id="main-icon" onclick="showEnvelopes()">
+            <img src="black-cat.png" alt="Black cat">
+        </div>
+    </div>
+
+    <!-- ENVELOPES PAGE -->
+
+    <div id="envelope-page">
+
+        <h1>Choose an envelope ♡</h1>
+
+        <div class="envelopes">
+
+            <div class="envelope" onclick="openLetter(0)">
+                <img src="envelope1-closed.png"
+                     data-closed="envelope1-closed.png"
+                     data-open="envelope1-open.png"
+                     alt="Envelope">
+                <p>Open when...</p>
+            </div>
+
+            <div class="envelope" onclick="openLetter(1)">
+                <img src="envelope2-closed.png"
+                     data-closed="envelope2-closed.png"
+                     data-open="envelope2-open.png"
+                     alt="Envelope">
+                <p>For you</p>
+            </div>
+
+            <div class="envelope" onclick="openLetter(2)">
+                <img src="envelope3-closed.png"
+                     data-closed="envelope3-closed.png"
+                     data-open="envelope3-open.png"
+                     alt="Envelope">
+                <p>A little note</p>
+            </div>
+
+            <div class="envelope" onclick="openLetter(3)">
+                <img src="envelope4-closed.png"
+                     data-closed="envelope4-closed.png"
+                     data-open="envelope4-open.png"
+                     alt="Envelope">
+                <p>Something special</p>
+            </div>
+
+            <div class="envelope" onclick="openLetter(4)">
+                <img src="envelope5-closed.png"
+                     data-closed="envelope5-closed.png"
+                     data-open="envelope5-open.png"
+                     alt="Envelope">
+                <p>Just because</p>
+            </div>
+
+            <div class="envelope" onclick="openLetter(5)">
+                <img src="envelope6-closed.png"
+                     data-closed="envelope6-closed.png"
+                     data-open="envelope6-open.png"
+                     alt="Envelope">
+                <p>One more thing</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- LETTER PAGE -->
+
+    <div id="letter-page">
+
+        <div id="letter">
+            <h2 id="letter-title"></h2>
+            <p id="letter-content"></p>
+        </div>
+
+        <button onclick="backToEnvelopes()">
+            Back to envelopes
+        </button>
+
+    </div>
+
+    <!-- GOODBYE PAGE -->
+
+    <div id="goodbye-page">
+
+        <h1 id="goodbye-text">
+    No goodbye kiss? 🤨
+</h1>
+
+        <button id="kiss-button" onclick="sendKiss()">
+            Mwah
+            <div class="flying-kiss">💋</div>       
+        </button>
+
+    </div>
+
+
+    <script>
+
+        // SOUND EFFECTS
+
+        const catHoverSound = new Audio("cat-hover.mp3");
+
+        const backgroundMusic = new Audio("background-music.mp3");
+        backgroundMusic.loop = true;
+        backgroundMusic.volume = 0.35;
+
+        const envelopeSound = new Audio("envelope-click.mp3");
+
+
+        // CAT HOVER SOUND
+
+        document.getElementById("main-icon").addEventListener("mouseenter", () => {
+            catHoverSound.currentTime = 0;
+
+            catHoverSound.play().catch(error => {
+                console.log("Cat sound could not play:", error);
+            });
+        });
+
+
+        // LETTERS
+
+        const letters = [
+
+            {
+                title: "when insecure...",
+                content: `Dear youssef
+i just had to remind you of how much do i love you wihtout you even trying to impress me, when you say you are insecure about your body or that you dont want to do outtfit checks for me because you are insecure about your body because you have always been muscular, i know i alwyas tell you this that i dont care if you are fit or not and i love you just the way you are, and i know that i have said it a lot, but my dear i cant help it, im not forcing you to go to the gyme or take pics for me, i just want you to realize that your body is ineed good, you dont need to look perfectly muscular to impress me or to look good, you already look handsome without trying, and obviously it you baing fit wont make me love you more or less, that doesn't mean that i don't love you that much' it means i love you so much that such a thing, and besides being this handsome without even trainng is crime to be honest how hmore handsome you could be? so my love i want you to feel less insecure about your body and how you looks, bec for me you are already handome enough, i mean not really handsome you will be more if you wore those cat ears and tail if you wanna look better ya3ny. take care of yourself and don't forget to love it.
+
+yours habiba♡`
+            },
+
+            {
+                title: "when down",
+                content: `Dear youssef
+you know i l♡`
+            },
+
+            {
+                title: "A little note",
+                content: "Write your third letter here ♡"
+            },
+
+            {
+                title: "Something special",
+                content: "Write your fourth letter here ♡"
+            },
+
+            {
+                title: "Just because",
+                content: "Write your fifth letter here ♡"
+            },
+
+            {
+                title: "One more thing",
+                content: "Write your sixth letter here ♡"
+            }
+
+        ];
+
+
+        // ENVELOPE HOVER ANIMATIONS
+
+        document.querySelectorAll(".envelope").forEach(envelope => {
+
+            const img = envelope.querySelector("img");
+
+            envelope.addEventListener("mouseenter", () => {
+                img.src = img.getAttribute("data-open");
+            });
+
+            envelope.addEventListener("mouseleave", () => {
+                img.src = img.getAttribute("data-closed");
+            });
+
+        });
+
+
+        // SHOW ENVELOPES
+
+        function showEnvelopes() {
+
+            // Start background music
+            backgroundMusic.currentTime = 0;
+
+            backgroundMusic.play().catch(error => {
+                console.log("Music playback was blocked:", error);
+            });
+
+            // Hide the cat
+            document.getElementById("entrance").style.display = "none";
+
+            // Falling animation
+            const container = document.getElementById("falling-container");
+
+            const flowers = [
+                "flower1.png",
+                "flower2.png",
+                "flower3.png",
+                "flower4.png",
+                "flower5.png",
+                "flower6.png",
+                "flower7.png"
+            ];
+
+            const stars = [
+                "star1.png",
+                "star2.png",
+                "star3.png",
+                "star4.png",
+                "star5.png",
+                "star6.png",
+                "star7.png"
+            ];
+
+            const images = [...flowers, ...stars];
+
+            // Create 50 falling items
+            for (let i = 0; i < 50; i++) {
+
+                const item = document.createElement("img");
+
+                item.src = images[Math.floor(Math.random() * images.length)];
+
+                item.classList.add("falling-item");
+
+                item.style.left = Math.random() * 95 + "vw";
+
+                const size = 25 + Math.random() * 35;
+
+                item.style.width = size + "px";
+                item.style.height = size + "px";
+
+                const duration = 2.8 + Math.random() * 1.5;
+
+                item.style.animationDuration = duration + "s";
+                item.style.animationDelay = Math.random() * 1.2 + "s";
+
+                container.appendChild(item);
+            }
+
+            // Show envelopes after animation
+            setTimeout(() => {
+
+                container.innerHTML = "";
+
+                document.getElementById("envelope-page").style.display = "flex";
+
+                document.getElementById("back-button").style.display = "block";
+
+            }, 5500);
+
+        }
+
+
+        // OPEN A LETTER
+
+        function openLetter(number) {
+
+            envelopeSound.currentTime = 0;
+
+            envelopeSound.play().catch(error => {
+                console.log("Envelope sound could not play:", error);
+            });
+
+            document.getElementById("envelope-page").style.display = "none";
+
+            document.getElementById("letter-page").style.display = "block";
+
+            document.getElementById("letter-title").innerText =
+                letters[number].title;
+
+            document.getElementById("letter-content").innerText =
+                letters[number].content;
+
+        }
+
+
+        // RETURN TO ENVELOPES
+
+        function backToEnvelopes() {
+
+            document.getElementById("letter-page").style.display = "none";
+
+            document.getElementById("envelope-page").style.display = "flex";
+
+        }
+
+
+        // BACK ARROW
+
+        let receivedKiss = false;
+
+        function goBack() {
+
+            const entrance = document.getElementById("entrance");
+            const envelopes = document.getElementById("envelope-page");
+            const letter = document.getElementById("letter-page");
+            const goodbye = document.getElementById("goodbye-page");
+            const backButton = document.getElementById("back-button");
+
+            // Letter to envelopes
+            if (letter.style.display === "block") {
+
+                letter.style.display = "none";
+                envelopes.style.display = "flex";
+
+            }
+
+            // Envelopes to goodbye page
+            else if (envelopes.style.display === "flex") {
+
+                envelopes.style.display = "none";
+                goodbye.style.display = "flex";
+
+                receivedKiss = false;
+
+                document.getElementById("goodbye-text").innerHTML = "No goodbye kiss? 🤨";
+                document.getElementById("kiss-button").disabled = false;
+
+            }
+
+            // Goodbye page to black cat
+            else if (goodbye.style.display === "flex" && receivedKiss) {
+
+                goodbye.style.display = "none";
+
+                entrance.style.display = "block";
+
+                backButton.style.display = "none";
+
+                backgroundMusic.pause();
+                backgroundMusic.currentTime = 0;
+
+            }
+
+        }
+
+
+        // SEND KISS
+
+        function sendKiss() {
+
+            const text = document.getElementById("goodbye-text");
+            const button = document.getElementById("kiss-button");
+
+            // Change the text
+            text.innerHTML = "Mwahh! 💗";
+            // Prevent repeated clicks during animation
+            button.disabled = true;
+
+            setTimeout(() => {
+                button.disabled = false;
+            }, 1500);
+
+
+            // Create the flying kiss image
+            const kiss = document.createElement("span");
+
+            kiss.innerHTML = "😘";
+
+            kiss.classList.add("flying-kiss");
+
+            const rect = button.getBoundingClientRect();
+
+            kiss.style.left = (rect.left + rect.width / 2 - 19) + "px";
+            kiss.style.top = rect.top + "px";
+
+            document.body.appendChild(kiss);
+
+            setTimeout(() => {
+                kiss.remove();
+            }, 1500);
+
+
+            // Unlock the back arrow
+            receivedKiss = true;
+
+        }
+
+    </script>
+
+</body>
+</html>
